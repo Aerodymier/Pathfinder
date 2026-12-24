@@ -8,6 +8,7 @@ export type Pathfinder = {
 	["_movingTargetRetargetingRange"]: number?,
 	["_pathfinderAbilities"]: PathfinderAbilities?,
 	["_running"]: boolean,
+	["_destroyed"]: boolean,
 	["_path"]: Path,
 	["_pathDone"]: boolean,
 	["_waypoints"]: { [number]: PathWaypoint },

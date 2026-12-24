@@ -57,6 +57,8 @@ end
 	RandomMove which is structurally like an ability. Basically randomly moves to a close position.
 ]]
 function PathfinderMethods:_RandomMove()
+	if self._destroyed then return end
+
 	self:_SetCharacterState("Move")
 	local pos: Vector3?
 	self:_DebugPrint(1, "Random moving")
@@ -131,13 +133,23 @@ end
 	The main function for pathfinding to a position.
 ]]
 function PathfinderMethods:_MoveInPath(to: Vector3)
+	if self._destroyed then return end
+
 	self:_SetCharacterState("Move")
+
+	-- An OnMove handler might have destroyed the instance
+	if self._destroyed then return end
+
 	self._pathDone = false
 	self:_DebugPrint(1, "Moving in path to " .. tostring(to))
 	local Humanoid = self._character:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local RootPart = Humanoid.RootPart or self._character:FindFirstChild("HumanoidRootPart") :: Part
 
 	self._path:ComputeAsync(RootPart.Position, to)
+
+	-- ComputeAsync yields, the instance might be destroyed by now
+	if self._destroyed then return end
+
 	self._pathCount = self._pathCount :: number + 1
 	self._waypoints = {}
 
@@ -288,6 +300,8 @@ end
 	Cleanup past waypoints and reset some variables
 ]]
 function PathfinderMethods:_InitPathfinding()
+	if self._destroyed then return end
+
 	self:_DebugPrint(1, "Pathfinding init")
 	self._waypoints = {}
 	self._currentWaypoint = 1
