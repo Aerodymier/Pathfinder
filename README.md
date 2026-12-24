@@ -168,7 +168,7 @@ and expects a Vector3 return which the character will move to.
 
 ``PathfinderInstance:Stop()``: Stops a running Pathfinder instance.
 
-``PathfinderInstance:Destroy()``: Destroys a Pathfinder instance.
+``PathfinderInstance:Destroy()``: Destroys a Pathfinder instance. Can be called while it is running. A destroyed instance cannot be run again.
 
 ``PathfinderInstance:GetState()``: Returns the current character state as a string, namely ``"Move"`` or ``"Idle"``.
 

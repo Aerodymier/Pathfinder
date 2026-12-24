@@ -38,6 +38,7 @@ function Pathfinder.new(char: Model, config: Types.PathfinderConfiguration): Pat
 	local s = {} :: Types.Pathfinder
 	s._character = char
 	s._running = false
+	s._destroyed = false
 	s._target = config.Target
 	s._pathfinderAbilities = config.AbilitiesTable :: Types.PathfinderAbilities
 	s._movingTargetTrackingRange = config.MovingTargetTrackingRange or 100
@@ -113,6 +114,8 @@ end
 	Run Pathfinder. Will continue to run unless stopped if movingTarget is true.
 ]]
 function Pathfinder:Run()
+	assert(not self._destroyed, "A destroyed Pathfinder instance cannot be run.")
+
 	self:_DebugPrint(1, "Pathfinding started.")
 	self._running = true
 	self._startTime = os.clock()
@@ -239,12 +242,16 @@ function Pathfinder:GetState(): Types.CharacterState
 end
 
 --[[
-	Destroy the Pathfinder instance.
+	Destroy the Pathfinder instance. Can be called while it is running.
 ]]
 function Pathfinder:Destroy()
+	self._destroyed = true
+
 	if self._running then
 		self:Stop()
 	end
+
+	self._pathDone = true -- _running is already false while moving to a still target
 
 	for _, c: RBXScriptConnection in self._connections do
 		c:Disconnect()
@@ -256,7 +263,7 @@ function Pathfinder:Destroy()
 	self._idleEvent:Destroy()
 	self._moveEvent:Destroy()
 
-	setmetatable(self, nil)
+	-- The metatable is kept, running threads still call methods until they exit
 end
 
 return Pathfinder
