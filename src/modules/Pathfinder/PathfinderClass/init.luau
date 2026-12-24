@@ -141,7 +141,7 @@ function Pathfinder:Run()
 							n = n
 						}) -- set up a table for roll
 
-						total += v.Weight
+						total += v.Weight or 1
 					end
 				end
 
