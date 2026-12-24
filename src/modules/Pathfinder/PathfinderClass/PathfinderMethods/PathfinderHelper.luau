@@ -82,17 +82,28 @@ function PathfinderHelper:_GetTargetPosition(): Vector3
 	return pos
 end
 
-function PathfinderHelper:_GetCharacterPosition(): Vector3
-	local charPart = self._character:FindFirstChild("HumanoidRootPart") :: BasePart
+--[[
+	Returns nil if the character lost its root part, for example after getting destroyed.
+]]
+function PathfinderHelper:_GetRootPart(): BasePart?
 	local Humanoid = self._character:FindFirstChildOfClass("Humanoid")
 
 	if Humanoid then
-		charPart = Humanoid.RootPart
-	else
-		charPart = self._character:FindFirstChildWhichIsA("BasePart")
+		return Humanoid.RootPart or self._character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	end
-	
-	return charPart.Position
+
+	return self._character:FindFirstChildWhichIsA("BasePart")
+end
+
+function PathfinderHelper:_GetCharacterPosition(): Vector3
+	local RootPart = self:_GetRootPart()
+
+	if RootPart then
+		return RootPart.Position
+	end
+
+	-- Events still need a position when the character is gone, such as OnIdle on Stop
+	return self._character:GetPivot().Position
 end
 
 function PathfinderHelper:_OnPositionChanged()

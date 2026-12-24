@@ -166,7 +166,7 @@ and expects a Vector3 return which the character will move to.
 
 ``PathfinderInstance:ChangeTarget(Vector3 | BasePart | Model | Attachment))``: Used to change the target and also retarget to the new target. Still targets will not retarget unless ``:Run()`` is called manually.
 
-``PathfinderInstance:Stop()``: Stops a running Pathfinder instance.
+``PathfinderInstance:Stop()``: Stops a running Pathfinder instance. Pathfinder also stops itself if the character loses its root part, for example when it gets destroyed.
 
 ``PathfinderInstance:Destroy()``: Destroys a Pathfinder instance.
 
