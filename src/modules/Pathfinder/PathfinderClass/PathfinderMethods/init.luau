@@ -128,16 +128,39 @@ function PathfinderMethods:_OnWaypointReached()
 end
 
 --[[
+	Stops Pathfinder if the character lost its root part. Returns true if it did.
+]]
+function PathfinderMethods:_StopIfRootPartMissing(): boolean
+	if self:_GetRootPart() then return false end
+
+	self:_DebugPrint(1, "Root part does not exist, stopping.")
+	self:Stop()
+
+	return true
+end
+
+--[[
 	The main function for pathfinding to a position.
 ]]
 function PathfinderMethods:_MoveInPath(to: Vector3)
+	local Humanoid = self._character:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local RootPart = self:_GetRootPart() :: BasePart
+
+	if not Humanoid or not RootPart then
+		self:_DebugPrint(1, "Humanoid or root part does not exist, stopping.")
+		self:Stop()
+		return
+	end
+
 	self:_SetCharacterState("Move")
 	self._pathDone = false
 	self:_DebugPrint(1, "Moving in path to " .. tostring(to))
-	local Humanoid = self._character:FindFirstChildOfClass("Humanoid") :: Humanoid
-	local RootPart = Humanoid.RootPart or self._character:FindFirstChild("HumanoidRootPart") :: Part
 
 	self._path:ComputeAsync(RootPart.Position, to)
+
+	-- ComputeAsync yields, the character might be gone by now
+	if self:_StopIfRootPartMissing() then return end
+
 	self._pathCount = self._pathCount :: number + 1
 	self._waypoints = {}
 
@@ -151,6 +174,8 @@ function PathfinderMethods:_MoveInPath(to: Vector3)
 			local start = os.clock()
 
 			while not self._pathDone do
+				if self:_StopIfRootPartMissing() then break end
+
 				self:_OnWaypointReached()
 				local currentWaypointInfo = self._waypoints[self._currentWaypoint]
 				local previousPos = self._memory["PreviousPos"] :: Vector3
@@ -221,7 +246,7 @@ function PathfinderMethods:_MoveInPath(to: Vector3)
 
 								repeat
 									task.wait()
-								until RootPart.AssemblyLinearVelocity:FuzzyEq(Vector3.new(0, 0, 0), .1)
+								until not self:_GetRootPart() or RootPart.AssemblyLinearVelocity:FuzzyEq(Vector3.new(0, 0, 0), .1)
 							end
 						end
 

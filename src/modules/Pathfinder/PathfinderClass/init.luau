@@ -166,6 +166,8 @@ function Pathfinder:Run()
 					end
 				end
 
+				if self:_StopIfRootPartMissing() then break end
+
 				if self._target.Parent then
 					local charPos = self:_GetCharacterPosition() :: Vector3
 					local targetPos = self:_GetTargetPosition() :: Vector3
@@ -207,6 +209,8 @@ function Pathfinder:Run()
 		
 		task.spawn(function()
 			while not self._pathDone do
+				if self:_StopIfRootPartMissing() then break end
+
 				local charPos = self:_GetCharacterPosition() :: Vector3
 				local targetPos = self:_GetTargetPosition() :: any 
 				-- for some reasons, Luau thinks that this Vector3 return has a parent
